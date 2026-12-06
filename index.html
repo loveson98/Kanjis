@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>N4 Kanji</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="N4 Kanji">
+<meta name="theme-color" content="#b5472f">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--tx:#2a2420;--mu:#8a7f76;--ac:#b5472f;--bd:#e5ddd2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1917;--card:#292524;--tx:#f3ede6;--mu:#a39a90;--ac:#e8836b;--bd:#3d3733}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans JP","Noto Sans Devanagari",sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px;min-height:100vh}
+.top{width:100%;max-width:440px;display:flex;justify-content:space-between;color:var(--mu);font-size:14px}
+.bar{width:100%;max-width:440px;height:6px;background:var(--bd);border-radius:3px;margin:8px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+select{width:100%;max-width:440px;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px;margin-bottom:12px}
+.card{width:100%;max-width:440px;height:300px;background:var(--card);border:1px solid var(--bd);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;user-select:none}
+.jp{font-size:44px;font-weight:600;line-height:1.3;word-break:break-all}
+.rd{font-size:28px;font-weight:600}
+.hint{color:var(--mu);font-size:13px;margin-top:14px}
+.en{font-size:21px;font-weight:600;margin-top:12px}
+.ne{font-size:21px;color:var(--ac);margin-top:10px}
+.row{display:flex;gap:10px;margin-top:14px;width:100%;max-width:440px}
+button{flex:1;padding:14px 8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+</style></head><body>
+<div class="top"><span id="pos"></span><span id="kn"></span></div>
+<div class="bar"><i id="pb"></i></div>
+<select id="grp"></select>
+<div class="card" id="card"></div>
+<div class="row"><button id="no">Still learning</button><button id="yes" class="p">Got it</button></div>
+<div class="row"><button id="prev">← Prev</button><button id="sh">Shuffle</button><button id="next">Next →</button></div>
+<div class="row"><button id="rs">Review unknown only</button><button id="all">Reset all</button></div>
+<script>
+const RAW=`会社|かいしゃ|company|कम्पनी
+社員|しゃいん|company employee|कर्मचारी
+社会|しゃかい|society|समाज
+会話|かいわ|conversation|कुराकानी
+同じ|おなじ|same|उस्तै
+同時|どうじ|at the same time|एकै समयमा
+仕事|しごと|work, job|काम
+自分|じぶん|oneself|आफू
+自由|じゆう|freedom|स्वतन्त्रता
+発表|はっぴょう|presentation, announcement|प्रस्तुति
+発音|はつおん|pronunciation|उच्चारण
+医者|いしゃ|doctor|डाक्टर
+学者|がくしゃ|scholar|विद्वान
+地図|ちず|map|नक्सा
+地下|ちか|underground|भूमिगत
+授業|じゅぎょう|class, lesson|कक्षा
+作業|さぎょう|work, task|काम
+方法|ほうほう|method, way|तरिका
+夕方|ゆうがた|evening|साँझ
+新しい|あたらしい|new|नयाँ
+新聞|しんぶん|newspaper|अखबार
+場所|ばしょ|place|ठाउँ
+場合|ばあい|case, situation|अवस्था
+店員|てんいん|shop clerk|पसल कर्मचारी
+駅員|えきいん|station staff|स्टेशन कर्मचारी
+立つ|たつ|to stand|उभिनु
+立場|たちば|position, standpoint|स्थिति
+開く|ひらく|to open|खोल्नु
+開始|かいし|start, beginning|सुरुवात
+力|ちから|power, strength|शक्ति
+努力|どりょく|effort|प्रयास
+問題|もんだい|problem|समस्या
+質問|しつもん|question|प्रश्न
+時代|じだい|era, period|युग
+代表|だいひょう|representative|प्रतिनिधि
+明るい|あかるい|bright|उज्यालो
+明日|あした|tomorrow|भोलि
+動く|うごく|to move|चल्नु
+動物|どうぶつ|animal|जनावर
+東京|とうきょう|Tokyo|टोकियो
+京都|きょうと|Kyoto|क्योटो
+通る|とおる|to pass through|बाटो पास हुनु
+通勤|つうきん|commuting to work|काममा आवतजावत
+言う|いう|to say|भन्नु
+言葉|ことば|word, language|शब्द
+理由|りゆう|reason|कारण
+理解|りかい|understanding|बुझाइ
+体|からだ|body|शरीर
+体育|たいいく|physical education|शारीरिक शिक्षा
+教育|きょういく|education|शिक्षा
+田んぼ|たんぼ|rice field|धानखेत
+主人|しゅじん|husband; master|पति
+意味|いみ|meaning|अर्थ
+不便|ふべん|inconvenient|असुविधाजनक
+不安|ふあん|anxiety, worry|चिन्ता
+作る|つくる|to make|बनाउनु
+用事|ようじ|errand, business to do|जरुरी काम
+使用|しよう|use|प्रयोग
+一度|いちど|once|एक पटक
+温度|おんど|temperature|तापक्रम
+強い|つよい|strong|बलियो
+弱い|よわい|weak|कमजोर
+勉強|べんきょう|study|अध्ययन
+持つ|もつ|to hold, to have|समात्नु / राख्नु
+気持ち|きもち|feeling|भावना
+野菜|やさい|vegetables|तरकारी
+野球|やきゅう|baseball|बेसबल
+果物|くだもの|fruit|फलफूल
+以上|いじょう|more than, above|भन्दा बढी
+以下|いか|less than, below|भन्दा कम
+以前|いぜん|before, previously|पहिले / अघि
+以後|いご|after, hereafter|त्यसपछि / पछि
+以内|いない|within|भित्र / सम्म
+以外|いがい|except, other than|बाहेक
+思い出|おもいで|memory|सम्झना
+家族|かぞく|family|परिवार
+家事|かじ|housework|घरको काम
+世界|せかい|world|संसार
+世話|せわ|care, looking after|हेरचाह
+多い|おおい|many, a lot|धेरै
+多分|たぶん|probably|सायद
+正しい|ただしい|correct|सही
+正月|しょうがつ|New Year|नयाँ वर्ष
+安い|やすい|cheap|सस्तो
+安全|あんぜん|safe, safety|सुरक्षित
+病院|びょういん|hospital|अस्पताल
+入院|にゅういん|hospitalization|अस्पताल भर्ना
+心|こころ|heart, mind|मन / हृदय
+安心|あんしん|relief, peace of mind|ढुक्क
+教える|おしえる|to teach|सिकाउनु
+教室|きょうしつ|classroom|कक्षा कोठा
+作文|さくぶん|composition, essay|निबन्ध
+元気|げんき|healthy, energetic|स्वस्थ
+元々|もともと|originally|मूल रूपमा
+重い|おもい|heavy|भारी
+重要|じゅうよう|important|महत्वपूर्ण
+必要|ひつよう|necessary|आवश्यक
+予定|よてい|plan, schedule|योजना
+経験|けいけん|experience|अनुभव
+連絡|れんらく|contact|सम्पर्क
+準備|じゅんび|preparation|तयारी
+説明|せつめい|explanation|व्याख्या
+注意|ちゅうい|caution, attention|सावधानी
+旅行|りょこう|travel|यात्रा
+電車|でんしゃ|train|रेलगाडी
+電話|でんわ|telephone|फोन
+電気|でんき|electricity|बिजुली
+銀行|ぎんこう|bank|बैंक
+郵便局|ゆうびんきょく|post office|हुलाक कार्यालय
+銀行員|ぎんこういん|bank employee|बैंक कर्मचारी
+病気|びょうき|illness|रोग
+薬|くすり|medicine|औषधि
+医院|いいん|clinic|क्लिनिक
+運転|うんてん|driving|गाडी चलाउनु
+運動|うんどう|exercise|व्यायाम
+自転車|じてんしゃ|bicycle|साइकल
+空港|くうこう|airport|विमानस्थल
+飛行機|ひこうき|airplane|हवाईजहाज
+新幹線|しんかんせん|bullet train|बुलेट ट्रेन
+道路|どうろ|road|सडक
+交差点|こうさてん|intersection|चोक
+交通|こうつう|traffic, transportation|यातायात
+信号|しんごう|traffic light, signal|ट्राफिक बत्ती
+近い|ちかい|near|नजिक
+遠い|とおい|far|टाढा
+長い|ながい|long|लामो
+短い|みじかい|short|छोटो
+広い|ひろい|wide, spacious|फराकिलो
+狭い|せまい|narrow|साँघुरो
+高い|たかい|tall; expensive|अग्लो / महँगो
+低い|ひくい|low|होचो / कम
+忙しい|いそがしい|busy|व्यस्त
+楽しい|たのしい|fun, enjoyable|रमाइलो
+難しい|むずかしい|difficult|गाह्रो
+易しい|やさしい|easy|सजिलो
+早い|はやい|early, fast|छिटो / चाँडो
+遅い|おそい|slow, late|ढिलो
+暑い|あつい|hot (weather)|गर्मी
+寒い|さむい|cold (weather)|चिसो
+暖かい|あたたかい|warm|न्यानो
+涼しい|すずしい|cool, refreshing|शीतल
+春|はる|spring|वसन्त
+夏|なつ|summer|गर्मी
+秋|あき|autumn|शरद
+冬|ふゆ|winter|जाडो
+天気|てんき|weather|मौसम
+雨|あめ|rain|वर्षा
+雪|ゆき|snow|हिउँ
+風|かぜ|wind|हावा
+海|うみ|sea|समुद्र
+湖|みずうみ|lake|ताल
+島|しま|island|टापु
+空|そら|sky|आकाश
+星|ほし|star|तारा
+朝|あさ|morning|बिहान
+昼|ひる|daytime, noon|दिउँसो
+夜|よる|night|रात
+晩|ばん|evening|बेलुका
+今朝|けさ|this morning|आज बिहान
+今晩|こんばん|this evening|आज बेलुका
+食事|しょくじ|meal|खाना
+ご飯|ごはん|cooked rice; meal|भात
+朝ご飯|あさごはん|breakfast|बिहानको खाना
+昼ご飯|ひるごはん|lunch|दिउँसोको खाना
+晩ご飯|ばんごはん|dinner|बेलुकाको खाना
+夕ご飯|ゆうごはん|dinner|बेलुकाको खाना
+毎日|まいにち|every day|हरेक दिन
+毎週|まいしゅう|every week|हरेक हप्ता
+毎月|まいつき|every month|हरेक महिना
+毎年|まいとし|every year|हरेक वर्ष
+去年|きょねん|last year|गत वर्ष
+今年|ことし|this year|यो वर्ष
+来年|らいねん|next year|अर्को वर्ष
+来月|らいげつ|next month|अर्को महिना
+先月|せんげつ|last month|गत महिना
+今月|こんげつ|this month|यो महिना
+時間|じかん|time, hours|समय
+毎朝|まいあさ|every morning|हरेक बिहान
+毎晩|まいばん|every night|हरेक रात
+飲み物|のみもの|drink, beverage|पेय पदार्थ
+料理|りょうり|cooking, dish|खाना
+鳥|とり|bird|चरा
+鶏|とり|chicken (bird)|कुखुरा
+鶏肉|とりにく|chicken meat|कुखुराको मासु
+牛|うし|cow|गाई
+牛肉|ぎゅうにく|beef|गाईको मासु
+豚|ぶた|pig|सुंगुर
+豚肉|ぶたにく|pork|सुँगुरको मासु
+魚|さかな|fish|माछा
+米|こめ|rice (uncooked)|चामल
+牛乳|ぎゅうにゅう|milk|दूध
+卵|たまご|egg|अण्डा
+買い物|かいもの|shopping|किनमेल
+売る|うる|to sell|बेच्नु
+買う|かう|to buy|किन्नु
+借りる|かりる|to borrow|सापटी लिनु
+貸す|かす|to lend|सापटी दिनु
+返す|かえす|to return (something)|फिर्ता गर्नु
+選ぶ|えらぶ|to choose|छान्नु
+使う|つかう|to use|प्रयोग गर्नु
+洗う|あらう|to wash|धुनु
+洋服|ようふく|Western clothes|पश्चिमी कपडा
+服|ふく|clothes|लुगा
+靴|くつ|shoes|जुत्ता
+帽子|ぼうし|hat|टोपी
+色|いろ|color|रङ
+黒い|くろい|black|कालो
+青い|あおい|blue|निलो
+赤い|あかい|red|रातो
+暗い|くらい|dark|अॅंध्यारो
+音|おと|sound|आवाज
+首|くび|neck|घांटी
+頭|あたま|head|टाउॅंको
+顔|かお|face|अनुहार
+笑顔|えがお|smiling face|हसिलो अनुहार
+笑う|わらう|to laugh, to smile|हॅास्नु
+便利|べんり|convenient|सुविधाजनक
+有名|ゆうめい|famous|प्रसिद्ध
+親切|しんせつ|kind|दयालु
+静か|しずか|quiet|शान्त
+最も|もっとも|most|सबैभन्दा
+最近|さいきん|recently|हालसालै
+最初|さいしょ|first, beginning|सुरुवात
+最後|さいご|last, end|अन्तिम
+大切|たいせつ|important, precious|महत्वपूर्ण
+大丈夫|だいじょうぶ|all right, OK|ठीक छ
+普通|ふつう|ordinary, normal|सामान्य
+自然|しぜん|nature, natural|प्राकृतिक
+文化|ぶんか|culture|संस्कृति
+文学|ぶんがく|literature|साहित्य
+音楽|おんがく|music|संगीत
+映画|えいが|movie|चलचित्र
+写真|しゃしん|photograph|फोटो
+雑誌|ざっし|magazine|पत्रिका
+手紙|てがみ|letter|चिठी
+番号|ばんごう|number|नम्बर
+年齢|ねんれい|age|उमेर
+誕生日|たんじょうび|birthday|जन्मदिन
+約束|やくそく|promise, appointment|वाचा
+用意|ようい|preparation|तयारी
+意見|いけん|opinion|विचार
+答え|こたえ|answer|उत्तर
+練習|れんしゅう|practice|अभ्यास
+宿題|しゅくだい|homework|गृहकार्य
+成功|せいこう|success|सफलता
+工場|こうじょう|factory|कारखाना
+公務員|こうむいん|public servant|सरकारी कर्मचारी
+看護師|かんごし|nurse|नर्स
+薬局|やっきょく|pharmacy|औषधि पसल
+健康|けんこう|health|स्वास्थ्य
+生活|せいかつ|life, living|जीवन
+生活費|せいかつひ|living expenses|जीवन खर्च
+電気代|でんきだい|electricity bill|बिजुली शुल्क
+水道|すいどう|water supply|खानेपानी
+家賃|やちん|rent|घरभाडा
+荷物|にもつ|luggage, baggage|सामान / लगेज
+事故|じこ|accident|दुर्घटना
+地下鉄|ちかてつ|subway|भूमिगत रेल
+近所|きんじょ|neighborhood|छिमेकी
+住所|じゅうしょ|address|ठेगाना
+町|まち|town|सहर / बजार
+田舎|いなか|countryside|ग्रामीण क्षेत्र
+建物|たてもの|building|भवन
+公園|こうえん|park|पार्क
+図書館|としょかん|library|पुस्तकालय
+学校|がっこう|school|विद्यालय
+大学|だいがく|university|विश्वविद्यालय
+日本語|にほんご|Japanese language|जापानी भाषा
+英語|えいご|English language|अंग्रेजी भाषा
+結婚|けっこん|marriage|विवाह
+結果|けっか|result|परिणाम
+関係|かんけい|relationship|सम्बन्ध
+関心|かんしん|interest, concern|चासो
+違う|ちがう|to differ; to be wrong|फरक हुनु
+間違う|まちがう|to make a mistake|गल्ती गर्नु
+正解|せいかい|correct answer|सही उत्तर
+感じる|かんじる|to feel|महसुस गर्नु
+選択|せんたく|choice, selection|छनोट
+無理|むり|impossible, unreasonable|असम्भव / जबरजस्ती
+無料|むりょう|free of charge|निःशुल्क
+有料|ゆうりょう|paid, requires a fee|शुल्क लाग्ने
+全部|ぜんぶ|all, everything|सबै
+全員|ぜんいん|everyone, all members|सबैजना
+一部|いちぶ|one part, a portion|एक भाग
+他人|たにん|other people, stranger|अरू व्यक्ति
+他|ほか|other, else|अरू
+別れる|わかれる|to part, to separate|छुट्टिनु
+別々|べつべつ|separately|अलग-अलग
+特に|とくに|especially|विशेष गरी
+危険|きけん|dangerous, danger|खतरनाक
+必ず|かならず|without fail, always|अवश्य
+大事|だいじ|important, valuable|महत्वपूर्ण
+大変|たいへん|hard, terrible; very|गाह्रो
+簡単|かんたん|simple, easy|सजिलो
+複雑|ふくざつ|complicated|जटिल
+向き|むき|direction, orientation|दिशा
+横|よこ|side, horizontal|तेर्सो
+中心|ちゅうしん|center|केन्द्र
+周り|まわり|surroundings, around|वरिपरि
+途中|とちゅう|on the way, midway|बाटोमा
+今回|こんかい|this time|यस पटक
+前回|ぜんかい|last time|अघिल्लो पटक
+次回|じかい|next time|अर्को पटक
+次|つぎ|next|अर्को
+部屋|へや|room|कोठा
+台所|だいどころ|kitchen|भान्सा
+洗濯|せんたく|laundry|कपडा धुने
+掃除|そうじ|cleaning|सफाइ
+庭|にわ|garden, yard|बगैँचा
+家具|かぐ|furniture|फर्निचर
+冷蔵庫|れいぞうこ|refrigerator|फ्रिज
+電池|でんち|battery|ब्याट्री
+壁|かべ|wall|भित्ता
+階段|かいだん|stairs|सिँढी
+建てる|たてる|to build|निर्माण गर्नु
+渡る|わたる|to cross|पार गर्नु
+取る|とる|to take|लिनु
+置く|おく|to put, to place|राख्नु
+商品|しょうひん|goods, product|सामान
+値段|ねだん|price|मूल्य
+店|みせ|shop, store|पसल
+売り場|うりば|sales floor, counter|बिक्री स्थान
+市場|いちば|market|बजार
+お金|おかね|money|पैसा
+財布|さいふ|wallet|बटुवा
+受付|うけつけ|reception|दर्ता
+会議|かいぎ|meeting|बैठक
+会議室|かいぎしつ|meeting room|बैठक कोठा
+事務所|じむしょ|office|कार्यालय
+社長|しゃちょう|company president|कम्पनी प्रमुख
+部長|ぶちょう|department head|विभाग प्रमुख
+工事|こうじ|construction work|निर्माण कार्य
+工業|こうぎょう|industry|उद्योग
+技術|ぎじゅつ|technology, skill|प्रविधि
+研究|けんきゅう|research|अनुसन्धान
+教科書|きょうかしょ|textbook|पाठ्यपुस्तक
+教科|きょうか|school subject|विषय
+試験|しけん|exam|परीक्षा
+合格|ごうかく|passing (an exam)|उत्तीर्ण
+不合格|ふごうかく|failing (an exam)|अनुत्तीर्ण
+習慣|しゅうかん|habit, custom|बानी`;
+const ALL=RAW.trim().split("\n").map(l=>{const p=l.split("|");return{id:p[0],jp:p[0],rd:p[1],en:p[2],ne:p[3]}});
+const G=50;
+let base=ALL.slice(),deck=base.slice(),i=0,flip=false,known=new Set();
+try{known=new Set(JSON.parse(localStorage.getItem("n4kanji_known")||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem("n4kanji_known",JSON.stringify([...known]))}catch(e){}};
+const $=id=>document.getElementById(id);
+const sel=$("grp");
+sel.innerHTML='<option value="-1">All cards ('+ALL.length+')</option>';
+for(let g=0;g*G<ALL.length;g++){const a=g*G+1,b=Math.min((g+1)*G,ALL.length);sel.innerHTML+='<option value="'+g+'">Cards '+a+'–'+b+'</option>'}
+function reset(){i=0;flip=false;render()}
+function render(){
+ const c=deck[i];
+ $("kn").textContent="Known: "+known.size+" / "+ALL.length;
+ $("pb").style.width=(known.size/ALL.length*100)+"%";
+ if(!c){$("card").innerHTML='<div class="en">Deck complete 🎉</div>';$("pos").textContent="";return}
+ $("card").innerHTML=flip?`<div class="rd">${c.rd}</div><div class="en">${c.en}</div><div class="ne">${c.ne}</div>`:`<div class="jp">${c.jp}</div><div class="hint">Tap to flip</div>`;
+ $("pos").textContent=(i+1)+" / "+deck.length;
+}
+function go(d){if(!deck.length)return;i=(i+d+deck.length)%deck.length;flip=false;render()}
+$("card").onclick=()=>{if(deck.length){flip=!flip;render()}};
+$("next").onclick=()=>go(1);$("prev").onclick=()=>go(-1);
+$("yes").onclick=()=>{if(!deck.length)return;known.add(deck[i].id);save();go(1)};
+$("no").onclick=()=>{if(!deck.length)return;known.delete(deck[i].id);save();go(1)};
+$("sh").onclick=()=>{for(let k=deck.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[deck[k],deck[j]]=[deck[j],deck[k]]}reset()};
+$("rs").onclick=()=>{deck=base.filter(c=>!known.has(c.id));reset()};
+$("all").onclick=()=>{known.clear();save();deck=base.slice();reset()};
+sel.onchange=()=>{const g=+sel.value;base=g<0?ALL.slice():ALL.slice(g*G,g*G+G);deck=base.slice();reset()};
+render();
+</script></body></html>
